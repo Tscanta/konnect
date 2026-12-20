@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Konnect
 
 A clean, mobile-first professional networking contact manager built to help you remember the people you meet at hackathons, developer fests, conferences, workshops, college events, and meetups.
@@ -138,3 +139,6 @@ When you are ready to deploy:
 npm run build
 firebase deploy --only hosting
 ```
+=======
+# konnect
+>>>>>>> 6cdf47429df08b3963b25617b8bf60ce089e04ea
