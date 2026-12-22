@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { AlertCircle, X } from 'lucide-react';
+import { auth, googleProvider } from './firebase';
 import { ContactsProvider, useContacts } from './context/ContactsContext';
 import { useToast } from './hooks/useToast';
 import { STATUS } from './utils/constants';
@@ -11,8 +13,9 @@ import ContactDetails from './components/contacts/ContactDetails';
 import Toast from './components/ui/Toast';
 import ContactsPage from './pages/ContactsPage';
 import FollowUpsPage from './pages/FollowUpsPage';
+import LoginPage from './LoginPage';
 
-function KonnectShell() {
+function KonnectShell({ user, onLogout }) {
   const {
     contacts,
     followUps,
@@ -28,9 +31,7 @@ function KonnectShell() {
 
   const { toast, showToast, dismissToast } = useToast();
 
-  // activeTab tracks the top-level section ("contacts" | "followups").
   const [activeTab, setActiveTab] = useState('contacts');
-  // view tracks the active screen ("list" | "add" | "details" | "edit").
   const [view, setView] = useState('list');
   const [selectedContactId, setSelectedContactId] = useState(null);
 
@@ -48,9 +49,7 @@ function KonnectShell() {
     setSelectedContactId(null);
   };
 
-  const handleOpenAdd = () => {
-    setView('add');
-  };
+  const handleOpenAdd = () => setView('add');
 
   const handleOpenDetails = (id) => {
     setSelectedContactId(id);
@@ -62,43 +61,39 @@ function KonnectShell() {
     setView('edit');
   };
 
-  const handleSaveNew = (formValues) => {
-    const created = addContact(formValues);
+  const handleSaveNew = async (formValues) => {
+    const created = await addContact(formValues);
     setActiveTab('contacts');
     setSelectedContactId(null);
     setView('list');
-    showToast(`${created.name} added to your contacts.`);
+    showToast(`${created?.name || formValues.name} added to your contacts.`);
   };
 
-  const handleSaveEdit = (formValues) => {
+  const handleSaveEdit = async (formValues) => {
     if (!selectedContactId) return;
-    updateContact(selectedContactId, formValues);
+    await updateContact(selectedContactId, formValues);
     setView('details');
     showToast('Contact updated.');
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const target = getContactById(id);
-    deleteContact(id);
+    await deleteContact(id);
     setSelectedContactId(null);
     setView('list');
-    showToast(
-      target ? `${target.name} removed.` : 'Contact removed.'
-    );
+    showToast(target ? `${target.name} removed.` : 'Contact removed.');
   };
 
-  const handleStatusChange = (id, nextStatus) => {
-    updateContactStatus(id, nextStatus);
+  const handleStatusChange = async (id, nextStatus) => {
+    await updateContactStatus(id, nextStatus);
     showToast(`Status updated to ${nextStatus}.`);
   };
 
-  const handleMarkContacted = (id) => {
-    updateContactStatus(id, STATUS.CONTACTED);
+  const handleMarkContacted = async (id) => {
+    await updateContactStatus(id, STATUS.CONTACTED);
     const target = getContactById(id);
     showToast(
-      target
-        ? `Marked ${target.name} as Contacted.`
-        : 'Marked as Contacted.'
+      target ? `Marked ${target.name} as Contacted.` : 'Marked as Contacted.'
     );
   };
 
@@ -170,12 +165,16 @@ function KonnectShell() {
         totalContacts={contacts.length}
         followUpCount={followUps.length}
         overdueCount={overdueCount}
+        user={user}
+        onLogout={onLogout}
       />
 
       <Navbar
         onAddContact={handleOpenAdd}
         onLogoClick={() => handleNavigate('contacts')}
         showAddButton={view === 'list'}
+        user={user}
+        onLogout={onLogout}
       />
 
       <main className="min-h-[calc(100dvh-3.5rem)] px-4 pb-24 pt-6 sm:px-6 md:ml-64 md:min-h-dvh md:px-10 md:pb-12 md:pt-8">
@@ -219,9 +218,43 @@ function KonnectShell() {
 }
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleLogin = async () => {
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const handleLogout = async () => {
+    await signOut(auth);
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-dvh bg-[#F8FAFC] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
+          <span className="h-4 w-4 rounded-full border-2 border-slate-300 border-t-[#0B5FFF] animate-spin" />
+          <span>Checking session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage onLogin={handleLogin} />;
+  }
+
   return (
-    <ContactsProvider>
-      <KonnectShell />
+    <ContactsProvider user={user}>
+      <KonnectShell user={user} onLogout={handleLogout} />
     </ContactsProvider>
   );
 }
