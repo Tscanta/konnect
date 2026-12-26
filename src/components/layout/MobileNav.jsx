@@ -1,4 +1,4 @@
-import { CalendarClock, Users } from 'lucide-react';
+import { CalendarClock, Settings, Users } from 'lucide-react';
 
 export default function MobileNav({
   activeTab,
@@ -6,21 +6,27 @@ export default function MobileNav({
   overdueCount,
 }) {
   const tabs = [
-    { id: 'contacts', label: 'Contacts', icon: Users, badge: 0 },
-    {
-      id: 'followups',
-      label: 'Follow-ups',
-      icon: CalendarClock,
-      badge: overdueCount,
-    },
-  ];
+  { id: 'contacts', label: 'Contacts', icon: Users, badge: 0 },
+  {
+    id: 'followups',
+    label: 'Follow-ups',
+    icon: CalendarClock,
+    badge: overdueCount,
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    badge: 0,
+  },
+];
 
   return (
     <nav
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-xs md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-2">
+      <div className="mx-auto grid max-w-md grid-cols-3">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

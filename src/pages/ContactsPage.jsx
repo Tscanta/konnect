@@ -11,26 +11,10 @@ import EmptyState from '../components/ui/EmptyState';
 const FILTER_OPTIONS = [STATUS_FILTER_ALL, ...CONTACT_STATUSES];
 
 export default function ContactsPage({ onAddContact, onSelectContact }) {
-  const { contacts = [], statusCounts: contextStatusCounts } = useContacts();
+  const { contacts, statusCounts } = useContacts();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState(STATUS_FILTER_ALL);
   const searchId = useId();
-
-  // Compute statusCounts locally if ContactsContext doesn't provide it
-  const statusCounts = useMemo(() => {
-    if (contextStatusCounts) return contextStatusCounts;
-
-    return contacts.reduce(
-      (acc, contact) => {
-        acc[STATUS_FILTER_ALL] = (acc[STATUS_FILTER_ALL] || 0) + 1;
-        if (contact?.status) {
-          acc[contact.status] = (acc[contact.status] || 0) + 1;
-        }
-        return acc;
-      },
-      { [STATUS_FILTER_ALL]: 0 }
-    );
-  }, [contacts, contextStatusCounts]);
 
   const filteredContacts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -42,8 +26,8 @@ export default function ContactsPage({ onAddContact, onSelectContact }) {
       if (!matchesStatus) return false;
       if (!query) return true;
 
-      const nameMatch = (contact.name || '').toLowerCase().includes(query);
-      const companyMatch = (contact.company || '').toLowerCase().includes(query);
+      const nameMatch = contact.name.toLowerCase().includes(query);
+      const companyMatch = contact.company.toLowerCase().includes(query);
       return nameMatch || companyMatch;
     });
   }, [contacts, searchQuery, statusFilter]);
@@ -123,7 +107,7 @@ export default function ContactsPage({ onAddContact, onSelectContact }) {
           >
             {FILTER_OPTIONS.map((option) => {
               const isSelected = statusFilter === option;
-              const count = statusCounts?.[option] ?? 0;
+              const count = statusCounts[option] ?? 0;
 
               return (
                 <button

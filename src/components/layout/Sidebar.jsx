@@ -1,5 +1,4 @@
-import { CalendarClock, Plus, Users } from 'lucide-react';
-
+import { CalendarClock, Plus, Settings, Users } from 'lucide-react';
 function KonnectLogo() {
   return (
     <div className="flex items-center gap-2.5">
@@ -43,22 +42,29 @@ export default function Sidebar({
   overdueCount,
 }) {
   const navItems = [
-    {
-      id: 'contacts',
-      label: 'Contacts',
-      icon: Users,
-      count: totalContacts,
-      alert: false,
-    },
-    {
-      id: 'followups',
-      label: 'Follow-ups',
-      icon: CalendarClock,
-      count: overdueCount > 0 ? overdueCount : followUpCount,
-      alert: overdueCount > 0,
-      ariaSuffix: overdueCount > 0 ? 'overdue' : 'scheduled',
-    },
-  ];
+  {
+    id: 'contacts',
+    label: 'Contacts',
+    icon: Users,
+    count: totalContacts,
+    alert: false,
+  },
+  {
+    id: 'followups',
+    label: 'Follow-ups',
+    icon: CalendarClock,
+    count: overdueCount > 0 ? overdueCount : followUpCount,
+    alert: overdueCount > 0,
+    ariaSuffix: overdueCount > 0 ? 'overdue' : 'scheduled',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    count: 0,
+    alert: false,
+  },
+];
 
   return (
     <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:flex md:w-64 md:flex-col md:border-r md:border-slate-200 md:bg-white">

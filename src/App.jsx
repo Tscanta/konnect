@@ -13,6 +13,8 @@ import ContactDetails from './components/contacts/ContactDetails';
 import Toast from './components/ui/Toast';
 import ContactsPage from './pages/ContactsPage';
 import FollowUpsPage from './pages/FollowUpsPage';
+import SettingsPage from './pages/SettingsPage';
+import WelcomePage from './pages/WelcomePage';
 import LoginPage from './LoginPage';
 
 function KonnectShell({ user, onLogout }) {
@@ -31,6 +33,7 @@ function KonnectShell({ user, onLogout }) {
 
   const { toast, showToast, dismissToast } = useToast();
 
+  const [showWelcome, setShowWelcome] = useState(false);
   const [activeTab, setActiveTab] = useState('contacts');
   const [view, setView] = useState('list');
   const [selectedContactId, setSelectedContactId] = useState(null);
@@ -41,7 +44,7 @@ function KonnectShell({ user, onLogout }) {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeTab, view, selectedContactId]);
+  }, [activeTab, view, selectedContactId, showWelcome]);
 
   const handleNavigate = (tab) => {
     setActiveTab(tab);
@@ -137,6 +140,10 @@ function KonnectShell({ user, onLogout }) {
       );
     }
 
+    if (activeTab === 'settings') {
+      return <SettingsPage user={user} onLogout={onLogout} />;
+    }
+
     if (activeTab === 'followups') {
       return (
         <FollowUpsPage
@@ -156,6 +163,15 @@ function KonnectShell({ user, onLogout }) {
     );
   };
 
+  if (showWelcome) {
+    return (
+      <WelcomePage
+        user={user}
+        onContinue={() => setShowWelcome(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900">
       <Sidebar
@@ -172,7 +188,7 @@ function KonnectShell({ user, onLogout }) {
       <Navbar
         onAddContact={handleOpenAdd}
         onLogoClick={() => handleNavigate('contacts')}
-        showAddButton={view === 'list'}
+        showAddButton={view === 'list' && activeTab !== 'settings'}
         user={user}
         onLogout={onLogout}
       />
@@ -249,7 +265,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginPage onLogin={handleLogin} />;
+    return <WelcomePage onLogin={handleLogin} />;
   }
 
   return (
